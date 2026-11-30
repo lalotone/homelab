@@ -67,7 +67,7 @@ flowchart LR
 | [Observability](k8s/grafana-dashboards/) | Metrics and dashboards for the cluster. Prometheus and Grafana come from the `kube-prometheus-stack` Helm chart in the `monitoring` namespace, not from this repo; the GPU, machine and markets dashboards live here | Prometheus, Grafana, Helm | ✅ Running |
 | [Company AI platform](k8s/kserve/) | A self-hosted "OpenAI" like a big company's: one endpoint, several models, API keys and token quotas per team, usage dashboard. KServe is installed (Standard mode) and serves Qwen3.8-27B on vLLM; the rest is designed | KServe `LLMInferenceService`, llm-d, Envoy AI Gateway, vLLM | 🧪 Experiment |
 | [Markets](k8s/markets/) | Prices and performance of world indexes, crypto, gold and EUR/USD for a Grafana dashboard | Python exporter, Yahoo Finance | ✅ Running |
-| [etcd backups](k8s/etcd-backup/) | Nightly snapshot of the cluster's etcd (on k8s-master), checked and kept 14 days on endurance-1's disk | CronJob, etcdctl | 🛠️ Needs its Secret |
+| [etcd backups](k8s/etcd-backup/) | Nightly snapshot of the cluster's etcd (on k8s-master), checked and kept 14 days on endurance-1's disk | CronJob, etcdctl | ✅ Running |
 
 ### Highlights
 
@@ -130,5 +130,5 @@ kubectl apply -k k8s/vllm/qwen38-27b-single/deploy
 - [x] Pi-hole
 - [x] Markets dashboard (indexes, crypto, gold, FX)
 - [x] KServe (Standard mode)
-- [ ] etcd backups (CronJob in Git, waiting for its client-certificate Secret)
+- [x] etcd backups (nightly, 14 days on endurance-1)
 - [ ] Company-style OpenAI platform: llm-d + Envoy AI Gateway, keys and token quotas per team
