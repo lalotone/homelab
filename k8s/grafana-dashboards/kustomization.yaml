@@ -19,3 +19,6 @@ configMapGenerator:
   - name: homelab-dashboard-markets
     files:
       - markets.json
+  - name: homelab-dashboard-models
+    files:
+      - models.json

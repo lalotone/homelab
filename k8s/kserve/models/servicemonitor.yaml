@@ -1,0 +1,17 @@
+# vLLM's /metrics, scraped by the Helm-installed Prometheus (it watches ServiceMonitors in every namespace).
+# Selects KServe's own predictor Service, whose single port is unnamed, hence targetPort.
+# Dashboard: k8s/grafana-dashboards/models.json ("Homelab / Models").
+apiVersion: monitoring.coreos.com/v1
+kind: ServiceMonitor
+metadata:
+  name: qwen38-27b
+  namespace: models
+spec:
+  selector:
+    matchLabels:
+      serving.kserve.io/inferenceservice: qwen38-27b
+      component: predictor
+  endpoints:
+    - targetPort: 8080
+      path: /metrics
+      interval: 15s

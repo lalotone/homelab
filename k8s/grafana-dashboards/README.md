@@ -8,6 +8,7 @@ Plain JSON, loaded into the Helm-installed Grafana (`monitoring` namespace) as C
 | [Homelab / GPUs](gpu.json) | Utilization, VRAM, temperature and power per card, total GPU power, and estimated energy |
 | [Homelab / Machines](machines.json) | One row per node: status, uptime, CPU, RAM, load, CPU temperature, disk and network |
 | [Homelab / Markets](markets.json) | World indexes, crypto, gold and EUR/USD: today's change, performance table (1d to 5y), returns, VIX, drawdown, volatility, trend and recent prices. Data from [`../markets`](../markets/) |
+| [Homelab / Models](models.json) | The KServe vLLM model: answer speed, time to first token, step time, MTP draft acceptance per position, KV and prefix cache, prompt sizes, requests, and heavy1's GPUs. Data from [`../kserve/models/servicemonitor.yaml`](../kserve/models/servicemonitor.yaml) |
 
 ## Changing one
 
