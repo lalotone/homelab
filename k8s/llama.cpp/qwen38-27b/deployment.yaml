@@ -27,7 +27,7 @@ metadata:
   labels:
     app: llama-qwen38
 spec:
-  replicas: 1                           # running since 2026-11-25 (Rocky's voice still paused)
+  replicas: 0                           # stopped 2026-11-30: GPUs back to the KServe vLLM model
   strategy:
     type: Recreate                      # exclusive GPUs: never two pods at once
   selector:
