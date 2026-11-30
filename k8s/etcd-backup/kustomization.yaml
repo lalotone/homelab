@@ -1,0 +1,10 @@
+# etcd backups: a nightly snapshot of k8s-master's etcd, stored on endurance-1. README.md has the setup.
+#   kubectl apply -k .
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+
+namespace: etcd-backup
+
+resources:
+  - namespace.yaml
+  - cronjob.yaml

@@ -16,8 +16,8 @@ kubectl apply -k k8s/argocd/applications
 - **Prune only removes what Argo CD tracks,** such as old hashed ConfigMaps. Applying these manifests is still by hand:
   Argo CD doesn't manage its own Applications here.
 - **No `resources-finalizer`.** Deleting an Application leaves its workloads running.
-- **Hand-made objects aren't in Git** (the `esp32-homeai-home` ConfigMap and the `telegram-bot`, `rocky-cam` and
-  `searxng` Secrets). Argo CD doesn't touch them, and the namespaces holding them carry
+- **Hand-made objects aren't in Git** (the `esp32-homeai-home` ConfigMap and the `telegram-bot`, `rocky-cam`,
+  `searxng` and `etcd-backup-client` Secrets). Argo CD doesn't touch them, and the namespaces holding them carry
   `argocd.argoproj.io/sync-options: Prune=false,Delete=false`. Back them up privately, never in this repo.
 - **Left out:** `k8s/vllm/qwen-llmd` isn't deployed and would compete for the GPUs. Immich, Navidrome and the other
   apps with no manifests here can't be tracked yet.

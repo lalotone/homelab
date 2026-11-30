@@ -1,0 +1,86 @@
+# Daily etcd snapshot, taken over the LAN from k8s-master's etcd and kept on endurance-1's disk (README.md).
+#
+# The etcd image is distroless (no shell), so the work is split:
+#   1. init "snapshot"  etcdctl saves the snapshot into an emptyDir
+#   2. init "verify"    etcdutl checks it can be read (a broken snapshot fails the Job)
+#   3. "store"          busybox copies it into the host folder with a dated name and deletes old ones
+apiVersion: batch/v1
+kind: CronJob
+metadata:
+  name: etcd-backup
+spec:
+  schedule: "0 3 * * *"                 # every night at 03:00
+  timeZone: Europe/Madrid
+  concurrencyPolicy: Forbid
+  successfulJobsHistoryLimit: 3
+  failedJobsHistoryLimit: 3
+  jobTemplate:
+    spec:
+      backoffLimit: 2
+      activeDeadlineSeconds: 900
+      template:
+        spec:
+          restartPolicy: Never
+          nodeSelector:
+            kubernetes.io/hostname: endurance-1
+          initContainers:
+            - name: snapshot
+              image: registry.k8s.io/etcd:3.6.6-0   # same version as the cluster's etcd
+              command:
+                - etcdctl
+                - --endpoints=https://192.168.1.18:2379   # k8s-master's etcd (its --listen-client-urls)
+                - --cacert=/certs/ca.crt
+                - --cert=/certs/tls.crt
+                - --key=/certs/tls.key
+                - snapshot
+                - save
+                - /work/snapshot.db
+              volumeMounts:
+                - name: certs
+                  mountPath: /certs
+                  readOnly: true
+                - name: work
+                  mountPath: /work
+            - name: verify
+              image: registry.k8s.io/etcd:3.6.6-0
+              command: ["etcdutl", "snapshot", "status", "/work/snapshot.db", "--write-out=table"]
+              volumeMounts:
+                - name: work
+                  mountPath: /work
+          containers:
+            - name: store
+              image: busybox:1.37.0
+              env:
+                - name: TZ
+                  value: Europe/Madrid
+                - name: KEEP_DAYS
+                  value: "14"
+              command:
+                - sh
+                - -euc
+                - |
+                  chmod 700 /backup             # snapshots hold every Secret in the cluster
+                  name="etcd-$(date +%Y%m%d-%H%M%S).db"
+                  cp /work/snapshot.db "/backup/.$name.part"
+                  mv "/backup/.$name.part" "/backup/$name"
+                  chmod 600 "/backup/$name"
+                  find /backup -name 'etcd-*.db' -mtime +"$KEEP_DAYS" -print -delete
+                  find /backup -name '.etcd-*.part' -mtime +1 -delete
+                  echo "saved /backup/$name"; ls -lh /backup
+              volumeMounts:
+                - name: work
+                  mountPath: /work
+                  readOnly: true
+                - name: backup
+                  mountPath: /backup
+          volumes:
+            - name: certs
+              secret:
+                secretName: etcd-backup-client    # hand-made, README.md
+                defaultMode: 0400
+            - name: work
+              emptyDir: {}
+            - name: backup
+              hostPath:
+                path: /var/backups/etcd           # on endurance-1
+                type: DirectoryOrCreate

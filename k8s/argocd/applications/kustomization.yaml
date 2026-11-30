@@ -13,3 +13,4 @@ resources:
   - pihole.yaml
   - markets.yaml
   - kserve-models.yaml
+  - etcd-backup.yaml

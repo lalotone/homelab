@@ -1,0 +1,19 @@
+# Nightly etcd snapshot onto endurance-1's disk. Owns the 'etcd-backup' namespace, which holds a hand-made Secret.
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: etcd-backup
+  namespace: argocd
+spec:
+  project: default
+  source:
+    repoURL: https://github.com/lalotone/homelab
+    targetRevision: main
+    path: k8s/etcd-backup
+  destination:
+    server: https://kubernetes.default.svc
+    namespace: etcd-backup
+  syncPolicy:
+    automated:
+      prune: true
+      selfHeal: false   # same as the other Applications (../README.md)
