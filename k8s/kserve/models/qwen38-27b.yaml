@@ -36,8 +36,8 @@ spec:
         - --tensor-parallel-size=2
         - --gpu-memory-utilization=0.91        # 0.92 is the highest that has started on heavy1
         - --kv-cache-dtype=fp8
-        - --max-model-len=98304
-        - --max-num-seqs=4
+        - --max-model-len=112640               # 110K for OpenCode; 0.91 fits ~115K (128K needs ~0.93, untested)
+        - --max-num-seqs=1                     # one request at a time: frees VRAM for the 110K context
         - --max-num-batched-tokens=2048        # the FlashInfer autotuner scales with this
         - --enable-prefix-caching
         - --chat-template=/templates/chat_template.jinja
@@ -47,7 +47,7 @@ spec:
         - --linear-backend=auto
         - --trust-remote-code
         - --language-model-only                # no vision tower: +0.43 GiB/card
-        - --max-cudagraph-capture-size=16      # 4 seqs × 3 tokens MTP = 12
+        - --max-cudagraph-capture-size=4       # 1 seq × 3 tokens MTP = 3
         - '--speculative-config={"method":"mtp","num_speculative_tokens":2}'
       env:
         - name: HF_HOME                 # heavy1's cache (hostPath below)
