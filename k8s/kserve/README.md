@@ -4,7 +4,8 @@ Kubernetes' standard API for serving models (`InferenceService`), and the base f
 OpenAI-compatible platform (see [Target](#target-a-company-style-openai-planned-not-installed-yet)).
 
 It is installed in **Standard mode** (also called RawDeployment): each model becomes a normal Deployment + Service,
-without Istio or Knative, so there is no scale-to-zero and no extra networking layer. Argo CD does not manage it.
+without Istio or Knative, so there is no scale-to-zero and no extra networking layer. KServe itself is installed by
+hand; the models in [`models/`](models/) are synced by the Argo CD app `kserve-models`.
 
 ## How it was installed
 
@@ -58,8 +59,8 @@ lost their leader lease and crash-looped every ~5 minutes; while the controller 
 ## Qwen3.8-27B on vLLM ([`models/`](models/))
 
 The same model and flags as the plain Deployment in [`../vllm/qwen38-27b-single/deploy`](../vllm/qwen38-27b-single/deploy)
-(kept at replicas 0), as an `InferenceService` on our own `ServingRuntime` (`vllm-hf-cache`). Applied by hand; Argo CD
-doesn't manage it. It needs **both GPUs**, so Rocky (voice + llama.cpp brain) is at 0 while it runs (since
+(kept at replicas 0), as an `InferenceService` on our own `ServingRuntime` (`vllm-hf-cache`). Synced by the Argo CD app
+`kserve-models` (since 2026-11-30). It needs **both GPUs**, so Rocky (voice + llama.cpp brain) is at 0 while it runs (since
 2026-11-17).
 
 How it fits the runtime:
@@ -78,13 +79,14 @@ How it fits the runtime:
 
 Measured on 2026-11-17: ~48 tok/s for a 200-token answer (llama.cpp on the same model: ~22).
 
-    kubectl apply -k models/
+    # Argo CD applies models/ on every push to main (kubectl apply -k models/ still works as a quick shortcut)
     kubectl get isvc -n models                                      # READY True
     kubectl logs -n models deploy/qwen38-27b-predictor -c kserve-container -f
     kubectl port-forward -n models svc/qwen38-27b-predictor 8080:80
     curl localhost:8080/v1/chat/completions -H 'Content-Type: application/json' \
       -d '{"model":"qwen3.8-27b","messages":[{"role":"user","content":"Hi"}],"chat_template_kwargs":{"enable_thinking":false}}'
-    kubectl delete -k models/                                       # frees the GPUs (e.g. to bring Rocky back)
+    # To free the GPUs (e.g. to bring Rocky back): comment out qwen38-27b.yaml in models/kustomization.yaml and push;
+    # Argo CD prunes the InferenceService. A plain kubectl delete comes back on the next push to main.
 
 **Disk:** the vLLM image (8.7 GB compressed) needs ~25-30 GB free while it unpacks. heavy1 evicts below ~33 GB
 free; on 2026-11-16 a pull with 45 GB free evicted Rocky. Start with ~60 GB free.

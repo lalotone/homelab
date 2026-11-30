@@ -12,3 +12,4 @@ resources:
   - grafana-dashboards.yaml
   - pihole.yaml
   - markets.yaml
+  - kserve-models.yaml

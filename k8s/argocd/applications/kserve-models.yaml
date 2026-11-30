@@ -1,0 +1,20 @@
+# Qwen3.8-27B on vLLM, served by KServe (InferenceService). Needs both GPUs: the llama.cpp brain must be at 0 first.
+# KServe itself (CRDs, controller) is still installed by hand with ../../kserve/install.sh.
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: kserve-models
+  namespace: argocd
+spec:
+  project: default
+  source:
+    repoURL: https://github.com/lalotone/homelab
+    targetRevision: main
+    path: k8s/kserve/models
+  destination:
+    server: https://kubernetes.default.svc
+    namespace: models
+  syncPolicy:
+    automated:
+      prune: true
+      selfHeal: false   # same as the other apps (../README.md)
