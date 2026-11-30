@@ -47,8 +47,8 @@ spec:
         - --linear-backend=auto
         - --trust-remote-code
         - --language-model-only                # no vision tower: +0.43 GiB/card
-        - --max-cudagraph-capture-size=4       # 1 seq × 3 tokens MTP = 3
-        - '--speculative-config={"method":"mtp","num_speculative_tokens":2}'
+        - --max-cudagraph-capture-size=4       # 1 seq × (3 drafts + 1) = 4 tokens per step
+        - '--speculative-config={"method":"mtp","num_speculative_tokens":3}'   # 2→3 on 2026-12-01: drafts 1-2 were kept 94% / 86% of the time
       env:
         - name: HF_HOME                 # heavy1's cache (hostPath below)
           value: /root/.cache/huggingface
